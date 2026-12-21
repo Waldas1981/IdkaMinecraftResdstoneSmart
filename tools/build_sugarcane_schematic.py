@@ -6,6 +6,15 @@ Design: 320 sugarcane plants, 5 stacked layers of 64 (2 double-sided rows x 32).
 Per plant: observer (on piston, quasi-connectivity) + piston, dirt row with a
 hopper minecart looping on rails underneath, center water/glass channel.
 
+V2 (Glass Edition) changes vs v1:
+- All structural cobblestone -> GLASS blocks (see-through tower; glass is a full
+  solid block, so rails/pistons/hoppers behave exactly as on cobble).
+- Channel floors -> BLUE ICE (slipperiness 0.989: dropped items in the water
+  slide much faster; blue ice never melts).
+- GLOW LICHEN: waterlogged flow-stop cell at the south end of each water
+  channel (stops water leaking into the station), plus light strips (level 7)
+  on the station aisle and walls - no torches needed.
+
 Coordinate system (schematic region):
   X 0..6   across the farm (0/6 = shell walls, 1/5 = piston columns,
            2/4 = dirt+rail rows, 3 = water/glass/aisle)
@@ -15,7 +24,7 @@ Coordinate system (schematic region):
            end walls Z -2 and 38 with a 2-high doorway per layer at X=3 (south).
 
 Requires: litemapy (pip install litemapy), pillow (pip install pillow)
-Output:   sugarcane-silent-stack.litematic + preview PNGs in previews/
+Output:   sugarcane-silent-stack-v2.litematic + preview PNGs in previews-v2/
 """
 import os
 import sys
@@ -30,8 +39,8 @@ from litemapy import BlockState, Region, Schematic  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "sugarcane-silent-stack.litematic")
-PREVIEW_DIR = os.path.join(ROOT, "previews")
+OUT = os.path.join(ROOT, "sugarcane-silent-stack-v2.litematic")
+PREVIEW_DIR = os.path.join(ROOT, "previews-v2")
 
 W, H, D = 7, 31, 41          # region size (x, y, z)
 Z_OFF = 2                    # region z = world z + 2
@@ -47,7 +56,8 @@ def B(block_id, **props):
         _cache[key] = BlockState(block_id, **props)
     return _cache[key]
 
-COBBLE = B("minecraft:cobblestone")
+STRUCT = B("minecraft:glass")  # v2: structural block is glass (v1 used cobblestone)
+BLUE_ICE = B("minecraft:blue_ice")
 AIR = B("minecraft:air")
 
 reg = Region(0, 0, 0, W, H, D)
@@ -69,15 +79,15 @@ def put(x, y, zw, state):
 # ---------------------------------------------------------------- shell ----
 for y in range(H):
     for zw in range(-2, 39):
-        put(0, y, zw, COBBLE)
-        put(W - 1, y, zw, COBBLE)
+        put(0, y, zw, STRUCT)
+        put(W - 1, y, zw, STRUCT)
 for x in range(W):
     for y in range(H):
-        put(x, y, -2, COBBLE)
-        put(x, y, 38, COBBLE)
+        put(x, y, -2, STRUCT)
+        put(x, y, 38, STRUCT)
 for x in range(W):
     for zw in range(-2, 39):
-        put(x, H - 1, zw, COBBLE)  # roof at Y=30
+        put(x, H - 1, zw, STRUCT)  # roof at Y=30
 
 # ------------------------------------------------------------- layers ------
 for layer in range(5):
@@ -88,9 +98,9 @@ for layer in range(5):
     # floor (with station holes left empty for hoppers/barrel)
     for x in range(W):
         for zw in range(-2, 39):
-            if (x, zw) in STATION_HOPPERS or (x, zw) == BARREL_POS:
+            if (x, zw) in STATION_HOPPERS or (x, zw) == BARREL_POS or (x, zw) in ((3, 32), (3, 33)):
                 continue
-            put(x, base, zw, COBBLE)
+            put(x, base, zw, STRUCT)
 
     # station plumbing in the floor line
     for (hx, hz), facing in STATION_HOPPERS.items():
@@ -106,10 +116,10 @@ for layer in range(5):
     # piston support columns (X=1 west row, X=5 east row)
     for sx in (1, 5):
         for zw in range(-1, 38):
-            put(sx, rail_y, zw, B("minecraft:redstone_block") if zw in POWERED_Z else COBBLE)
+            put(sx, rail_y, zw, B("minecraft:redstone_block") if zw in POWERED_Z else STRUCT)
         for zw in range(0, 32):
-            put(sx, dirt_y, zw, COBBLE)
-            put(sx, dirt_y + 1, zw, COBBLE)
+            put(sx, dirt_y, zw, STRUCT)
+            put(sx, dirt_y + 1, zw, STRUCT)
 
     # rails + powered rails under each dirt row
     for rx in (2, 4):
@@ -122,9 +132,9 @@ for layer in range(5):
     # plants, water, glass, pistons, observers
     for zw in range(0, 32):
         level = str(zw % 7)  # sources at 0,7,14,21,28 flow up to 7 blocks
-        put(3, dirt_y - 1, zw, COBBLE)  # channel floor under the water (else it falls)
+        put(3, dirt_y - 1, zw, BLUE_ICE)  # blue-ice channel floor: supports water, items slide fast
         put(3, dirt_y, zw, B("minecraft:water", level=level))
-        put(3, dirt_y + 1, zw, COBBLE)
+        put(3, dirt_y + 1, zw, STRUCT)
         put(3, dirt_y + 2, zw, B("minecraft:glass"))
         put(3, dirt_y + 3, zw, B("minecraft:glass"))
         for dx, pface in ((2, "east"), (4, "west")):
@@ -135,6 +145,23 @@ for layer in range(5):
             put(px, dirt_y + 2, zw, B("minecraft:piston", facing=pface, extended="false"))
             put(px, dirt_y + 3, zw, B("minecraft:observer", facing=pface))
 
+    # --- v2: glow-lichen flow-stop at channel end + blue-ice aisle + lichen lights ---
+    put(3, dirt_y - 1, 32, BLUE_ICE)   # channel floor extension under the lichen cell
+    put(3, dirt_y, 33, STRUCT)         # glass end cap behind the lichen
+    put(3, dirt_y + 1, 32, STRUCT)     # cover extension over the lichen cell
+    put(3, dirt_y + 2, 32, B("minecraft:glass"))
+    put(3, dirt_y + 3, 32, B("minecraft:glass"))
+    # waterlogged lichen on the cap's north face: stationary water that will not
+    # flow south into the station (glow lichen controls/stops water flow)
+    put(3, dirt_y, 32, B("minecraft:glow_lichen", north="true", south="false", east="false", west="false", up="false", waterlogged="true"))
+    for az in (32, 33):
+        put(3, base, az, BLUE_ICE)     # fast-slide aisle tiles (player + strays)
+    # (z32 at base+1 is the blue-ice channel floor above, so the aisle light sits at z33)
+    put(3, base + 1, 33, B("minecraft:glow_lichen", up="true", waterlogged="false"))
+    for az in (32, 35):
+        put(1, dirt_y, az, B("minecraft:glow_lichen", east="true", waterlogged="false"))
+        put(5, dirt_y, az, B("minecraft:glow_lichen", west="true", waterlogged="false"))
+
 if conflicts:
     print("CONFLICTS (first 20):")
     for c in conflicts[:20]:
@@ -143,11 +170,13 @@ if conflicts:
 
 # ---------------------------------------------------------------- save -----
 schem = Schematic(
-    name="Silent Stack Sugarcane 320",
+    name="Silent Stack Sugarcane 320 v2 Glass",
     author="RedstoneSmart",
-    description=("320 sugarcane (5 layers x 64), observer+piston per plant, "
-                 "hopper-minecart collection under dirt rows (add 1 cart per row "
-                 "manually, 10 total). 7x31x41. See SUGARCANE-DESIGN.md."),
+    description=("V2 Glass Edition: 320 sugarcane (5 layers x 64), observer+piston "
+                 "per plant, hopper-minecart collection under dirt rows (add 1 cart "
+                 "per row manually, 10 total). Glass shell/floors, blue-ice channel "
+                 "floors, glow-lichen flow-stops and light strips. 7x31x41. "
+                 "See SUGARCANE-DESIGN.md."),
     regions={"SilentStack": reg},
     mc_version=3953,  # 1.21.x
 )
@@ -166,7 +195,9 @@ expected = {
     "minecraft:observer": 320,
     "minecraft:dirt": 320,
     "minecraft:sugar_cane": 960,
-    "minecraft:glass": 320,
+    "minecraft:glass": 5442,
+    "minecraft:blue_ice": 175,
+    "minecraft:glow_lichen": 30,
     "minecraft:water": 160,
     "minecraft:powered_rail": 60,
     "minecraft:rail": 330,
@@ -201,8 +232,11 @@ COLORS = {
     "observer": (70, 60, 60), "rail": (150, 150, 150),
     "powered_rail": (200, 170, 60), "hopper": (120, 110, 90),
     "barrel": (170, 130, 80), "redstone_block": (230, 40, 40),
+    "blue_ice": (90, 180, 255), "glow_lichen": (140, 220, 150),
 }
 def color_of(state_str):
+    if "glow_lichen" in state_str:  # check first: its state contains "waterlogged"
+        return COLORS["glow_lichen"]
     for k, v in COLORS.items():
         if k in state_str:
             return v
@@ -211,8 +245,10 @@ def color_of(state_str):
 SHORT = {"cobblestone": "Co", "dirt": "Di", "sugar_cane": "SC", "glass": "Gl",
          "water": "Wa", "piston": "Pi", "observer": "Ob", "rail": "Ra",
          "powered_rail": "PR", "hopper": "Ho", "barrel": "Ba",
-         "redstone_block": "RB"}
+         "redstone_block": "RB", "blue_ice": "BI", "glow_lichen": "Li"}
 def short_of(state_str):
+    if "glow_lichen" in state_str:
+        return SHORT["glow_lichen"]
     for k, v in SHORT.items():
         if k in state_str:
             return v
