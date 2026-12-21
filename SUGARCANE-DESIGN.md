@@ -40,7 +40,7 @@ Relative coordinates. **X** = across the farm (5 wide), **Z** = along the rows (
 | 0 | **Observer** on top of piston, face looking +X at the cane | 3 |
 | 1 | **Dirt** (planting block) | 0 |
 | 1 | Rail + hopper minecart **under** the dirt | −1 |
-| 2 | Channel floor (cobble directly under the water) | −1 |
+| 2 | Channel floor (**blue ice** directly under the water) | −1 |
 | 2 | Water channel (source every 7 blocks: z = 0, 7, 14, 21, 28) | 0 |
 | 2 | Solid cover block over the water | 1 |
 | 2 | Glass wall (stops strays flying over the channel) | 2, 3 |
@@ -80,9 +80,10 @@ Z=32..37 station: powered rail ... normal rails ... rail over unload hopper -> c
 | Observers | 320 | 1 Nether quartz each — one quartz run |
 | Dirt | 320 | planting blocks |
 | Sugar cane | 320 | initial planting (rivers/beaches) — regrows forever |
-| Cobblestone (shell, floors, supports, channel floors) | 5,272 | exact count in the schematic |
-| Cover blocks (over water) | 160 | stone/dirt, 32 per layer |
-| Glass | 320 | center wall, 2 high × 32 × 5 layers |
+| Glass (shell, floors, roof, supports, cover) | 5,442 | exact schematic count (v2; v1 used 5,272 cobblestone) — fully see-through, still solid for rails/pistons |
+| Cover blocks (over water) | 160 (in glass total) | glass, 32 per layer |
+| Blue ice | 175 | channel floors (160) + extensions/aisle tiles — mined with Silk Touch or crafted (81 ice each); packed ice is the cheap swap (see §11) |
+| Glow lichen | 30 | flow-stops + light strips — harvest with shears, spread with bone meal (see §11) |
 | Rails | ~320 | under-row tracks |
 | Powered rails | ~60 | every ~8 blocks + both ends of each track |
 | Hopper minecarts | 10 | 1 per row per layer |
@@ -185,9 +186,20 @@ Only build this if paper's order book beats raw cane's (see §7):
 
 ## 10. Litematica schematic
 
-**File: `sugarcane-silent-stack.litematic`** (7 × 31 × 41, Minecraft 1.21.x, 8,152 blocks)
+**File: `sugarcane-silent-stack-v2.litematic`** (7 × 31 × 41, Minecraft 1.21.x, 8,207 blocks) — v2 Glass Edition. The v1 cobblestone schematic (`sugarcane-silent-stack.litematic`) is still in the repo/release v1.0.0.
 
 - Load it in Litematica as a placement (visual guide — Donut SMP bans printer features). Default rotation 0 matches the coordinates in §2: X across (piston columns on the outside), Z along the rows, stations at the +Z (south) end, where each layer has a 2-high doorway in the center aisle.
 - **Manually add after building:** 1 hopper minecart per row (10 total) on the rails under the dirt rows, and water sources every 7 blocks if you build by hand (the schematic stores flowing-water levels between sources).
-- **Verified before shipping:** every piston/observer facing, water support, rail/hopper spacing, and block count was checked programmatically against the saved file (0 errors). Previews in `previews/` (cross-section, longitudinal section, layer isometric).
+- **Verified before shipping:** every piston/observer facing, water support, rail/hopper spacing, and block count was checked programmatically against the saved file (0 errors). Previews in `previews-v2/` (cross-section, longitudinal section, layer isometric). Flow-stop detail: at (X3, dirt level, Z32) sits a **waterlogged glow lichen** on a glass end cap (Z33) — stationary water that will not flow south into the station.
 - Regenerate any time with `python3 tools/build_sugarcane_schematic.py` (needs `pip install litemapy pillow`).
+
+## 11. V2 upgrades — why each item is there
+
+| Item | What it does | Where / why |
+|---|---|---|
+| **Glass blocks** (5,442) | Transparent but **solid**: rails, pistons, observers and hoppers sit on glass exactly like cobblestone. Chain: shell, floors, roof, supports and the water cover are all glass, so you can watch every cart, piston and water cell from outside (and see down through the floors). | Everywhere v1 used cobblestone. Budget variant: glass *panes* for the outer walls only (6 panes per block crafted) — keep full blocks under rails/pistons. |
+| **Blue ice** (175) | The slipperiest block (0.989 vs packed ice 0.98): **items in water above blue ice slide much faster**, closing the "dead zones" where items stall between water sources. Never melts near light. Needs Silk Touch to mine, or 81 ice per crafted block — the one splurge item. | Channel floors under all 160 water cells + south extensions + station aisle tiles (you slide fast while emptying barrels too). **Cheap swap:** packed ice floors work the same way, just slightly slower — replace the 175 blocks. |
+| **Glow lichen** (30) | Non-solid, emits **light 7**, can be **waterlogged**, and flowing water cannot break it — so it **controls/stops water flow**. A waterlogged lichen cell holds stationary water that does not flow onward, unlike a normal source. | (a) **Flow-stop:** one waterlogged lichen at the south end of each channel (X3, Z32) against a glass end cap (Z33) — channel water can't leak south into the station. (b) **Light strips:** aisle tiles and station walls, so no torches are needed inside the glass tower. Harvest with shears; spread with bone meal to cover more. |
+| Signs / pressure plates (not used) | The classic alternative flow-stoppers between 7-block water segments (items slide past, water doesn't flow back). | Glow lichen replaces them here because it also gives light and has no hitbox. |
+| Observer + piston (unchanged) | Observer watches cane block #3's spot; its pulse fires the piston below via quasi-connectivity. | 320 harvesters — the timing brain. |
+| Hopper minecarts (unchanged) | Pick drops up *through* the dirt block — lossless, which water-stream-only designs are not. | 10 carts, 1 per row. |
