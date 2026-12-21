@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donut SMP Money Farms — Cheap, Advanced &amp; Compact Redstone Designs</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#2b3444;
+    --txt:#e6edf3; --dim:#9aa7b8; --green:#57d977; --red:#ff5d5d;
+    --gold:#f5c542; --cyan:#4cc9f0; --purple:#b388ff; --accent:#ff8c42;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.65}
+  a{color:var(--cyan)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+  /* ---------- hero ---------- */
+  header.hero{
+    background:
+      radial-gradient(900px 380px at 20% -10%, rgba(255,93,93,.18), transparent 60%),
+      radial-gradient(900px 380px at 85% -10%, rgba(76,201,240,.14), transparent 60%),
+      linear-gradient(180deg,#141a26,#0d1117);
+    border-bottom:1px solid var(--line); padding:56px 0 40px; text-align:center;
+  }
+  .badge{display:inline-block;background:rgba(87,217,119,.12);color:var(--green);border:1px solid rgba(87,217,119,.4);
+    padding:4px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.04em}
+  h1{font-size:clamp(30px,5vw,52px);margin:16px 0 10px;line-height:1.1}
+  h1 .hl{color:var(--gold)}
+  .sub{color:var(--dim);font-size:clamp(15px,2vw,19px);max-width:720px;margin:0 auto}
+  .hero-stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+  .hstat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:140px}
+  .hstat b{display:block;font-size:22px;color:var(--gold)}
+  .hstat span{font-size:12.5px;color:var(--dim)}
+  /* ---------- nav ---------- */
+  nav.toc{position:sticky;top:0;z-index:10;background:rgba(13,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  nav.toc a{color:var(--dim);text-decoration:none;font-size:13.5px;padding:6px 12px;border-radius:8px;border:1px solid transparent}
+  nav.toc a:hover{color:var(--txt);background:var(--panel2);border-color:var(--line)}
+  /* ---------- sections ---------- */
+  section{padding:38px 0 8px}
+  h2{font-size:clamp(22px,3vw,30px);margin:0 0 6px}
+  h2 .n{color:var(--red)}
+  .lede{color:var(--dim);margin:0 0 18px;max-width:820px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+  .card h3{margin:0 0 4px;font-size:22px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-right:6px;letter-spacing:.03em}
+  .t-money{background:rgba(245,197,66,.15);color:var(--gold)}
+  .t-afk{background:rgba(87,217,119,.15);color:var(--green)}
+  .t-adv{background:rgba(255,93,93,.15);color:var(--red)}
+  .t-compact{background:rgba(76,201,240,.15);color:var(--cyan)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+  .stat b{display:block;font-size:18px}
+  .stat span{font-size:12px;color:var(--dim)}
+  .money{color:var(--gold)} .good{color:var(--green)} .warn{color:var(--accent)}
+  h4{margin:18px 0 6px;font-size:16px;color:var(--cyan)}
+  ol.steps li, ul.tight li{margin:5px 0}
+  ol.steps{padding-left:22px}
+  code{background:#0a0e14;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;color:#ffd9a0}
+  pre{background:#0a0e14;border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;font-size:13px;line-height:1.5;color:#cfe3ff}
+  .callout{border-left:4px solid var(--gold);background:rgba(245,197,66,.07);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+  .callout.red{border-color:var(--red);background:rgba(255,93,93,.07)}
+  .callout.green{border-color:var(--green);background:rgba(87,217,119,.07)}
+  .callout b{color:var(--gold)} .callout.red b{color:var(--red)} .callout.green b{color:var(--green)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--txt)}
+  tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .scroll{overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .scroll table{margin:0}
+  .pill{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:2px 9px;font-size:12.5px;margin:2px 2px 2px 0}
+  footer{border-top:1px solid var(--line);margin-top:50px;padding:26px 0 40px;color:var(--dim);font-size:13.5px}
+  .src{font-size:13px;color:var(--dim)}
+  .src li{margin:3px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .farmhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .rank{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">DONUT SMP &middot; MONEY FARM DESIGNS</span>
+    <h1>Cheap. Advanced. <span class="hl">Fast Money.</span><br>Not Too Big.</h1>
+    <p class="sub">Seven redstone farm designs built for the current Donut SMP economy — engineered to be low-cost, compact, and genuinely profitable. Every design includes the redstone mechanics that make it work, full build steps, and the real income math.</p>
+    <div class="hero-stats">
+      <div class="hstat"><b>$37.6K</b><span>per wither skeleton skull</span></div>
+      <div class="hstat"><b>$293</b><span>per gold nugget</span></div>
+      <div class="hstat"><b>$730</b><span>per dried kelp block</span></div>
+      <div class="hstat"><b>$4K</b><span>per XP bottle</span></div>
+      <div class="hstat"><b>7</b><span>full designs inside</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#compare">Compare</a>
+    <a href="#gold">1 · Gold Farm</a>
+    <a href="#skull">2 · Skull Farm</a>
+    <a href="#barter">3 · Bartering</a>
+    <a href="#kelp">4 · Kelp Factory</a>
+    <a href="#crafter">5 · Auto-Crafter</a>
+    <a href="#cleric">6 · XP Bottles</a>
+    <a href="#sugarcane">7 · Sugarcane Paper</a>
+    <a href="#more">More Options</a>
+    <a href="#redstone">Redstone 101</a>
+    <a href="#selling">How to Sell</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<!-- ================= COMPARE ================= -->
+<section id="compare">
+  <h2>At a glance</h2>
+  <p class="lede">Prices are the top buy-order prices on Donut SMP (checked against live order data, Nov–Dec 2026). Always re-check <code>/orders</code> before a big build — prices move. Income assumes you stay near the farm (farms only run while loaded).</p>
+  <div class="scroll">
+  <table>
+    <tr><th>#</th><th>Farm</th><th>Product</th><th>Price</th><th>Est. income/hr</th><th>Build cost</th><th>Size</th><th>AFK?</th></tr>
+    <tr><td>1</td><td><b>Portal Gold Farm</b></td><td>Gold nuggets</td><td class="money">$293</td><td class="money">~$30–60K</td><td>Cheap</td><td>Compact</td><td>Yes</td></tr>
+    <tr><td>2</td><td><b>Wither Skull Farm</b></td><td>Wither skulls</td><td class="money">$37.6K</td><td class="money">~$225–300K</td><td>Cheap</td><td>Compact</td><td>Semi</td></tr>
+    <tr><td>3</td><td><b>Auto-Bartering</b></td><td>Soul Speed books/boots, pearls</td><td class="money">varies</td><td class="money">~$100K+</td><td>Cheap*</td><td>Compact</td><td>Yes</td></tr>
+    <tr><td>4</td><td><b>Kelp Factory</b></td><td>Dried kelp blocks</td><td class="money">$730</td><td class="money">~$40–80K</td><td>Cheap</td><td>Compact</td><td>Yes</td></tr>
+    <tr><td>5</td><td><b>Chest Minecart Crafter</b></td><td>Chest minecarts</td><td class="money">~$900 profit</td><td class="money">~$90–180K</td><td>Cheap*</td><td>Tiny</td><td>Yes</td></tr>
+    <tr><td>6</td><td><b>Cleric XP Hall</b></td><td>XP bottles</td><td class="money">$4K</td><td class="money">~$50K+</td><td>Cheap</td><td>Compact</td><td>Active</td></tr>
+    <tr><td>7</td><td><b>Stacked Sugarcane</b></td><td>Sugar cane / Paper</td><td class="money">~$442 cane top order* / $130 paper buy</td><td class="money">~$137–464K</td><td>Cheap</td><td>Compact (stacked)</td><td>Yes</td></tr>
+  </table>
+  </div>
+  <p class="src">* Farms 3 &amp; 5 need a supply of gold ingots / chests + minecarts (buy via <code>/orders</code> for the best margin). Farms 1, 2, 4, 6 and 7 need no purchased inputs.</p>
+</section>
+
+<!-- ================= 1 GOLD ================= -->
+<section id="gold">
+  <h2><span class="n">01</span> · Portal Piglin Gold Farm</h2>
+  <p class="lede">The best all-rounder on Donut SMP. Gold nuggets have by far the deepest buyer pool on the server (~1.9 million wanted near the top price), so you can dump output all day without crashing the price.</p>
+  <div class="card">
+    <div class="farmhead">
+      <h3>“The Money Printer”</h3>
+      <span class="rank">Difficulty: Easy–Medium</span>
+    </div>
+    <div>
+      <span class="tag t-money">~$30–60K / hr</span>
+      <span class="tag t-afk">Fully AFK</span>
+      <span class="tag t-compact">Compact</span>
+      <span class="tag t-adv">Portal-spawn mechanics</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="money">$293</b><span>per gold nugget</span></div>
+      <div class="stat"><b>100–200</b><span>nuggets / hour (large portal)</span></div>
+      <div class="stat"><b>~300</b><span>obsidian (medium portal)</span></div>
+      <div class="stat"><b>~15</b><span>hoppers</span></div>
+      <div class="stat"><b>1</b><span>portal footprint</span></div>
+    </div>
+
+    <h4>How it works (the redstone &amp; game mechanics)</h4>
+    <p>Zombified piglins spawn <b>inside lit nether portal blocks in the Overworld</b>. Every portal block receives random ticks; on Normal difficulty each block has a <b>0.1% chance per tick</b> to spawn a piglin at the bottom of the portal. Bigger portal = more blocks = more random-tick rolls = more piglins. The piglins wander off the platform edge, fall into a kill chamber, and their drops (0–2 gold nuggets each, plus rotten flesh and the rare golden sword) are vacuumed up by hoppers.</p>
+    <div class="callout"><b>Key mechanic:</b> Gold <i>ingots</i> only drop when a <b>player</b> lands the kill — but nuggets drop regardless. Since nuggets are the money item, a fully automatic lava/fall kill chamber is perfect. No looting needed.</div>
+
+    <h4>Build steps</h4>
+    <ol class="steps">
+      <li><b>Pick a spot</b> in the Overworld (underground is ideal — keeps the mob cap free and hides the farm). Clear a flat area.</li>
+      <li><b>Build the portal.</b> A medium portal (~10×10 interior) is a good cheap/compact balance. Obsidian is the main cost. Light it with flint &amp; steel.</li>
+      <li><b>Platform around the portal.</b> Piglins spawn on top of the bottom portal blocks and walk off. Put a solid platform so they can pathfind, with a <b>hole/drop at the edge</b> they’ll wander into. (Turtle eggs on the platform act as a magnet — piglins pathfind toward them, which herds them to the drop.)</li>
+      <li><b>Kill chamber below.</b> A shaft that drops them ~23 blocks (one-hit) into <b>lava</b> or onto <b>magma blocks</b>. Entity cramming (24+ mobs in one block) also works as a silent killer.</li>
+      <li><b>Collection.</b> Hoppers under the kill chamber feed into a chest. Add a simple <b>hopper sorter</b> if you want nuggets separated from flesh/swords.</li>
+      <li><b>AFK spot.</b> Stand within 24–128 blocks. Mobs only spawn in that range, so park yourself nearby and let it run.</li>
+    </ol>
+
+    <h4>Income math</h4>
+    <p>~150 nuggets/hr × $293 ≈ <b class="money">$44K/hr</b>, plus rotten flesh and golden swords (smelt swords into nuggets). Scale up by building a bigger portal or a second portal feeding the same kill chamber.</p>
+    <div class="callout green"><b>Pro move:</b> Craft nuggets into ingots (9:1) and feed them to the <a href="#barter">Auto-Bartering Station</a> below. That turns this farm into a full money loop with zero purchased inputs.</div>
+  </div>
+</section>
+
+<!-- ================= 2 SKULL ================= -->
+<section id="skull">
+  <h2><span class="n">02</span> · Wither Skeleton Skull Farm</h2>
+  <p class="lede">The highest-value single item on the server. Skulls are rare, but at $37.6K each even a slow drip is serious money. This is the “advanced” farm — it exploits fortress spawning and Looting math.</p>
+  <div class="card">
+    <div class="farmhead">
+      <h3>“The Jackpot”</h3>
+      <span class="rank">Difficulty: Medium</span>
+    </div>
+    <div>
+      <span class="tag t-money">~$225–300K / hr</span>
+      <span class="tag t-afk">Semi-AFK (you land the kill)</span>
+      <span class="tag t-compact">Compact</span>
+      <span class="tag t-adv">Looting &amp; spawn mechanics</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="money">$37.6K</b><span>per wither skeleton skull</span></div>
+      <div class="stat"><b>6–8</b><span>skulls / hour (drop-tube)</span></div>
+      <div class="stat"><b>5.5%</b><span>skull chance w/ Looting III</span></div>
+      <div class="stat"><b>2.5%</b><span>base skull chance</span></div>
+      <div class="stat"><b>~0</b><span>expensive materials</span></div>
+    </div>
+
+    <h4>How it works</h4>
+    <p>Wither skeletons only spawn <b>inside nether fortress bounding boxes</b> at light level <b>0–7</b>. A skull drops at a <b>2.5% base rate</b>, but <b>Looting adds +1% per level</b> — so Looting III raises it to <b>5.5%</b> (more than double). Critically, the skull <b>only drops if a player (or tamed wolf) lands the kill</b> — fall, lava, or wither-rose kills drop nothing. So the farm funnels wither skeletons to a spot where you tap them once with a Looting III sword.</p>
+    <div class="callout red"><b>Non-negotiable:</b> Get <b>Looting III</b> before building. Without it you need ~40 kills per skull; with it, ~18. It literally doubles your money.</div>
+
+    <h4>Build steps (drop-tube design)</h4>
+    <ol class="steps">
+      <li><b>Find a fortress</b> in the Nether. Use <code>F3 + G</code> (Java) to see chunk borders and confirm the fortress bounding box.</li>
+      <li><b>Spawn-proof everything else.</b> Cover the fortress floors with <b>slabs/buttons</b> (non-spawnable) so the mob cap is forced onto your farm platforms. Leave only your kill area dark (light 0–7).</li>
+      <li><b>Build a spawning platform</b> inside the bounding box (solid blocks, ~20×20). Wither skeletons spawn here.</li>
+      <li><b>Drop tube.</b> Funnel spawns into a vertical tube. They fall <b>~22 blocks</b> to land at <b>1 HP</b> (not dead — a dead wither skeleton drops no skull).</li>
+      <li><b>Kill spot.</b> Stand at the bottom and hit each skeleton <b>once</b> with your Looting III sword. The kill is player-attributed, so skulls (and bonus coal/bones) drop.</li>
+      <li><b>Collect.</b> Hoppers under the kill spot grab coal, bones, and skulls.</li>
+    </ol>
+
+    <h4>Income math</h4>
+    <p>~7 skulls/hr × $37.6K ≈ <b class="money">$263K/hr</b>, plus coal and bones. Even the simpler “light-suppression box” (3–5 skulls/hr) clears $113–188K/hr.</p>
+    <div class="callout"><b>Full-AFK upgrade:</b> A <b>trident killer</b> at the kill point deals player-attributed damage automatically, so skulls still drop while you’re away. More complex, but it removes the one-hit chore.</div>
+  </div>
+</section>
+
+<!-- ================= 3 BARTER ================= -->
+<section id="barter">
+  <h2><span class="n">03</span> · Auto-Bartering Station</h2>
+  <p class="lede">Turn gold ingots into premium drops automatically. This is the most “advanced redstone” build in the guide — hopper-fed piglins, timed feeding, and output sorting. It pairs perfectly with Farm #1.</p>
+  <div class="card">
+    <div class="farmhead">
+      <h3>“The Alchemist”</h3>
+      <span class="rank">Difficulty: Medium–Advanced</span>
+    </div>
+    <div>
+      <span class="tag t-money">~$100K+ / hr</span>
+      <span class="tag t-afk">Fully AFK</span>
+      <span class="tag t-compact">Compact</span>
+      <span class="tag t-adv">Hopper timing &amp; sorting</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>~595</b><span>trades / hour per piglin</span></div>
+      <div class="stat"><b>6.05s</b><span>per trade cycle</span></div>
+      <div class="stat"><b>~6</b><span>Soul Speed books / hr</span></div>
+      <div class="stat"><b>~10</b><span>Soul Speed boots / hr</span></div>
+      <div class="stat"><b>~38</b><span>ender pearls / hr</span></div>
+    </div>
+
+    <h4>How it works</h4>
+    <p>Throw a gold ingot to an adult piglin and it <b>examines it for 6 seconds</b>, then throws a random item from the bartering loot table. The cycle is ~6.05 seconds, so one piglin caps at <b>~595 trades/hour</b>. The table is weighted — the jackpots are <b>Soul Speed enchanted books (1.07%)</b> and <b>Soul Speed iron boots (1.71%)</b>, which are <i>only</i> obtainable through bartering and sell for a premium. Ender pearls (2.13%, 2–4 each), quartz, obsidian, crying obsidian, and iron nuggets round out the value.</p>
+    <div class="callout"><b>Important:</b> Bartering does <b>not</b> drop netherite scrap — that’s a common myth. The money is in Soul Speed gear and pearls. Build the pen <b>in the Nether</b>, or the piglin zombifies.</div>
+
+    <h4>Build steps</h4>
+    <ol class="steps">
+      <li><b>Pen in the Nether.</b> A small enclosed pen (glass/fences) with a boat or a 1×1 space so the piglin can’t wander. Keep it in the Nether biome.</li>
+      <li><b>Feed ingots automatically.</b> A <b>hopper</b> above the pen drips gold ingots in. The piglin picks them up and barters. (A dispenser on a clock also works.)</li>
+      <li><b>Collect outputs.</b> Hoppers under/around the pen catch the thrown items. The piglin throws items randomly, so a hopper floor collects everything.</li>
+      <li><b>Sort the gold.</b> Run outputs through a <b>hopper sorter</b> (see Redstone 101) so Soul Speed books/boots and pearls land in a premium chest, and bulk (quartz, nuggets, soul sand) goes to storage.</li>
+      <li><b>Scale.</b> Add more piglin pens — each one is another ~595 trades/hr. Feed them all from one gold-ingot hopper line.</li>
+    </ol>
+
+    <h4>Income math</h4>
+    <p>Profit = (value of drops) − (cost of gold ingots). Community testing shows roughly <b>$900K of gold → ~$1.5M direct return + ~$400K more on the AH</b>. It’s most profitable when gold is cheap — i.e. from your own <a href="#gold">gold farm</a> or from low <code>/orders</code> prices. Always check the gold price before a bulk run.</p>
+  </div>
+</section>
+
+<!-- ================= 4 KELP ================= -->
+<section id="kelp">
+  <h2><span class="n">04</span> · Kelp Block Factory</h2>
+  <p class="lede">The best truly-passive income. Dried kelp blocks have ~2 million buyers waiting, the build is cheap, and it runs itself — including its own fuel. Set it up, walk away, come back to money.</p>
+  <div class="card">
+    <div class="farmhead">
+      <h3>“The Passive Printer”</h3>
+      <span class="rank">Difficulty: Medium</span>
+    </div>
+    <div>
+      <span class="tag t-money">~$40–80K / hr</span>
+      <span class="tag t-afk">Fully AFK</span>
+      <span class="tag t-compact">Compact</span>
+      <span class="tag t-adv">Observer + piston harvest</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="money">$730</b><span>per dried kelp block</span></div>
+      <div class="stat"><b>~7.4</b><span>kelp / hour per plant</span></div>
+      <div class="stat"><b>~53</b><span>blocks / hr (64 plants)</span></div>
+      <div class="stat"><b>~105</b><span>blocks / hr (128 plants)</span></div>
+      <div class="stat"><b>20</b><span>items smelted per block (fuel)</span></div>
+    </div>
+
+    <h4>How it works</h4>
+    <p>Kelp grows upward in water via <b>random ticks</b> (~14% chance per tick at the tip, averaging ~7.4 blocks/hr per plant, up to a max age of 25). An <b>observer</b> watches the top of each column; the instant kelp grows into its view, it fires a <b>piston</b> that snaps the kelp off. The broken kelp floats up into a <b>water stream</b> that carries it to <b>hoppers</b>, which feed a row of <b>smokers/furnaces</b>. Dried kelp output goes into a <b>Crafter block</b> that auto-crafts 9 dried kelp → 1 dried kelp block. The beautiful part: <b>dried kelp blocks are fuel</b> (1 block smelts 20 items), so the factory powers itself.</p>
+
+    <h4>Build steps</h4>
+    <ol class="steps">
+      <li><b>Growing wall.</b> Build a grid of water columns (e.g. 8×8 = 64 plants), each 3–5 blocks tall, made of <b>source</b> water (kelp only grows in source blocks). Plant kelp at the base of each column.</li>
+      <li><b>Harvesters.</b> At the top of each column, place an <b>observer</b> facing the column and a <b>piston</b> positioned to break the kelp when it grows into the observer’s view. Wire observer → piston with redstone dust.</li>
+      <li><b>Collection stream.</b> A water stream along the top carries broken kelp to a <b>hopper</b>. (Still water on both sides of each column makes cut kelp float up instead of sinking and despawning.)</li>
+      <li><b>Smelter array.</b> Hoppers feed kelp into <b>smokers</b> (2× faster than furnaces). Rule of thumb: ~1 smoker per 100 kelp/hr. A 128-plant farm (~950 kelp/hr) wants ~3 smokers.</li>
+      <li><b>Auto-blocker.</b> Feed dried kelp into a <b>Crafter block</b> (all 9 slots enabled, fed one item type) on a redstone clock. It crafts dried kelp blocks and ejects them into a hopper/chest.</li>
+      <li><b>Fuel loop.</b> Route a few dried kelp blocks back into the smoker fuel hoppers. The farm is now fuel-positive and fully self-running.</li>
+    </ol>
+
+    <h4>Income math</h4>
+    <p>64 plants ≈ 53 blocks/hr × $730 ≈ <b class="money">$38K/hr</b>. 128 plants ≈ 105 blocks/hr ≈ <b class="money">$77K/hr</b>. Fully AFK — the best “set and forget” money on the list. (If a column stops growing, its kelp hit max age — break and replant to reset.)</p>
+  </div>
+</section>
+
+<!-- ================= 5 CRAFTER ================= -->
+<section id="crafter">
+  <h2><span class="n">05</span> · Chest Minecart Auto-Crafter</h2>
+  <p class="lede">The most advanced redstone in this guide, built on the 1.21 <b>Crafter block</b>. It auto-crafts chest minecarts around the clock for ~$900 profit each. Tiny footprint, serious tech.</p>
+  <div class="card">
+    <div class="farmhead">
+      <h3>“The Crafter”</h3>
+      <span class="rank">Difficulty: Advanced</span>
+    </div>
+    <div>
+      <span class="tag t-money">~$90–180K / hr</span>
+      <span class="tag t-afk">Fully AFK</span>
+      <span class="tag t-compact">Tiny (1 block)</span>
+      <span class="tag t-adv">1.21 Crafter block</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="money">~$900</b><span>profit per chest minecart</span></div>
+      <div class="stat"><b>4 ticks</b><span>per craft (0.2s)</span></div>
+      <div class="stat"><b>1</b><span>Crafter block</span></div>
+      <div class="stat"><b>5 iron</b><span>to craft the Crafter</span></div>
+      <div class="stat"><b>1+1</b><span>chest + minecart per output</span></div>
+    </div>
+
+    <h4>How it works (Crafter block mechanics)</h4>
+    <p>The <b>Crafter</b> is a 3×3 auto-crafting block. When it receives a redstone pulse, it checks its 9 slots for a valid recipe, consumes one item from each used slot, and ejects the result from its front. Key mechanics that make this build work:</p>
+    <ul class="tight">
+      <li><b>Shapeless recipe:</b> a chest minecart = 1 chest + 1 minecart, in any slots. No positioning needed.</li>
+      <li><b>Slot disabling:</b> click empty slots to disable them, so hoppers can only fill the slots you want. (For a shapeless recipe you can leave all 9 enabled.)</li>
+      <li><b>Hopper feeding:</b> hoppers insert items into the lowest-count matching slot, reading left-to-right, top-to-bottom.</li>
+      <li><b>Comparator output:</b> a comparator reading the Crafter outputs a signal equal to the number of filled/disabled slots (9 = full). Use this to auto-trigger crafting only when loaded.</li>
+      <li><b>Pulse crafting:</b> it crafts once per rising edge, so a <b>redstone clock</b> (or comparator auto-trigger) keeps it cycling.</li>
+    </ul>
+
+    <h4>Build steps</h4>
+    <ol class="steps">
+      <li><b>Craft a Crafter:</b> 5 iron ingots, 1 crafting table, 1 dropper, 2 redstone dust (shaped recipe). Place it with the front face pointing into a <b>hopper</b> that leads to a chest.</li>
+      <li><b>Feed ingredients.</b> A hopper on top, fed from a chest, drips <b>chests and minecarts</b> into the Crafter. Keep the input line to <i>only</i> these two items (a stray item in a slot can jam the recipe).</li>
+      <li><b>Clock it.</b> Power the Crafter with a redstone clock, or use a <b>comparator</b> reading the Crafter (signal 9 = ready) to auto-pulse it only when full. The comparator method is cleaner and avoids wasted pulses.</li>
+      <li><b>Collect.</b> The hopper in front of the Crafter catches every chest minecart into a chest.</li>
+      <li><b>Restock.</b> Keep the input chest full of chests + minecarts (buy cheap via <code>/orders</code>).</li>
+    </ol>
+
+    <h4>Income math</h4>
+    <p>~$900 profit per minecart. Even at a conservative ~100–200/hr that’s <b class="money">$90–180K/hr</b>. The real limit is <b>order volume</b> — players use chest minecarts in traps, so demand is strong, but check <code>/orders</code> depth before scaling. (Theoretical max is far higher; order depth is the bottleneck, not the machine.)</p>
+    <div class="callout"><b>Why it’s “advanced”:</b> This is the same Crafter-block tech used to auto-craft dried kelp blocks (Farm #4), bone meal, and bone blocks. Master the comparator auto-trigger and you can auto-craft almost anything.</div>
+  </div>
+</section>
+
+<!-- ================= 6 CLERIC ================= -->
+<section id="cleric">
+  <h2><span class="n">06</span> · Cleric XP Bottle Hall</h2>
+  <p class="lede">Not a mob farm — a trading hall. Bottles o’ enchanting sell for $4K each with over a million buyers. The trick that makes it print money is a cured villager’s permanent discount.</p>
+  <div class="card">
+    <div class="farmhead">
+      <h3>“The Discount”</h3>
+      <span class="rank">Difficulty: Medium</span>
+    </div>
+    <div>
+      <span class="tag t-money">~$50K+ / session</span>
+      <span class="tag t-afk">Active (restock 2×/day)</span>
+      <span class="tag t-compact">Compact</span>
+      <span class="tag t-adv">Villager curing mechanics</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="money">$4K</b><span>per XP bottle</span></div>
+      <div class="stat"><b>1.45M</b><span>bottles wanted</span></div>
+      <div class="stat"><b>~1</b><span>emerald per trade (cured)</span></div>
+      <div class="stat"><b>2×</b><span>restocks per day</span></div>
+      <div class="stat"><b>Master</b><span>cleric level needed</span></div>
+    </div>
+
+    <h4>How it works</h4>
+    <p>Bottles o’ enchanting <b>can’t be crafted or filled</b> — the only source is a <b>Master-level Cleric</b> villager. A normal cleric charges emeralds per trade. But if you let a <b>zombie infect your cleric</b>, then cure it (splash <b>Potion of Weakness</b>, then a <b>golden apple</b>), the cured villager gives a <b>huge, permanent discount</b> — trades drop to about 1 emerald. Buy bottles for ~1 emerald, sell for $4K. That spread is the whole business.</p>
+
+    <h4>Build steps</h4>
+    <ol class="steps">
+      <li><b>Get clerics.</b> Breed or transport villagers, give them <b>brewing stands</b> as workstations, and level them to <b>Master</b> (trade with them to earn XP).</li>
+      <li><b>Curing chamber.</b> Trap a cleric where a zombie can hit it. Let the zombie turn it into a <b>zombie villager</b>.</li>
+      <li><b>Cure it.</b> Splash <b>Potion of Weakness</b> on the zombie villager, then feed it a <b>golden apple</b>. It converts back into a cleric with a permanent discount.</li>
+      <li><b>Repeat.</b> Cure each cleric once. The discount stacks with each cure (up to a cap), so a fully-cured cleric is dirt cheap.</li>
+      <li><b>Trade &amp; sell.</b> Buy out their XP bottle trades, then <code>/sell</code> the bottles. Restock happens twice a day, so more clerics = more volume.</li>
+    </ol>
+
+    <h4>Income math</h4>
+    <p>Each bottle costs ~1 emerald (cured) and sells for $4K. With several cured Master clerics you can move serious volume every restock. <b>Check both prices first</b> — if emeralds spike above the bottle sell price, the margin dies. (Emeralds are cheap when you have your own trading hall.)</p>
+  </div>
+</section>
+
+<!-- ================= 7 SUGARCANE ================= -->
+<section id="sugarcane">
+  <h2><span class="n">07</span> · Stacked Sugarcane Paper Farm</h2>
+  <p class="lede"><b>Verdict: yes — build it, and sell raw cane into <code>/orders</code> or paper, whichever book pays more that day.</b> Zero purchased inputs, no bone meal (Java sugarcane can't be bonemealed), works underground, and stacks vertically so the footprint stays tiny. The catch is market depth: check order depth before scaling, because compact-and-stacked beats the giant flying-machine farms.</p>
+  <div class="card">
+    <div class="farmhead">
+      <h3>“The Silent Stack”</h3>
+      <span class="rank">Difficulty: Easy–Medium</span>
+    </div>
+    <div>
+      <span class="tag t-money">~$137–464K / hr (cane orders dependent)</span>
+      <span class="tag t-afk">Fully AFK</span>
+      <span class="tag t-compact">Compact (stacked 5-high)</span>
+      <span class="tag t-adv">Observer + quasi-connectivity</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><b class="money">~$442</b><span>sugarcane top order (Nov 28)</span></div>
+      <div class="stat"><b class="money">$130</b><span>paper highest buy order</span></div>
+      <div class="stat"><b class="money">$467</b><span>paper AH asking price</span></div>
+      <div class="stat"><b>~3.3</b><span>cane / hour per plant</span></div>
+      <div class="stat"><b>~1,050</b><span>cane / hour (320 plants)</span></div>
+      <div class="stat"><b>1:1</b><span>cane → paper conversion</span></div>
+      <div class="stat"><b>0</b><span>consumable inputs</span></div>
+    </div>
+
+    <h4>How it works</h4>
+    <p>Sugarcane only grows on dirt/sand <b>directly beside water</b>, maxes at <b>3 blocks tall</b>, grows on <b>random ticks</b> (~18 min per new block on average), needs <b>no light</b> — so it can run in a hidden underground stack near your base. It can't be bonemealed on Java. An <b>observer</b> watches the empty spot where block #3 will grow; the instant it appears, the observer pulses and a <b>piston</b> at block #2 height snaps off blocks #2 and #3. The planted base is never touched, so it replants itself forever: <b>plant once, harvest forever</b>.</p>
+    <pre>one column, side view:
+
+            observer (face watching block #3 spot)
+               |
+            piston ──▶  · · ·   (empty: block #3 grows here)
+                      [cane #2]  ◀── piston breaks this + #3
+   water ▓▓▓▓ [cane #1 planted]
+   ───────────────────────────────
+   rail + hopper minecart under the dirt
+   (picks drops up THROUGH the dirt — nothing is lost)</pre>
+    <div class="callout red"><b>The librarian trap:</b> Generic guides say “trade paper to librarians for emeralds.” At live Donut prices that's a loss — 24 paper is worth ~$9.6K at market prices, and 1 emerald only ~$1.2K (about −87%). <b>Sell cane or paper directly</b> — raw cane fills <code>/orders</code> buy orders, paper fills paper orders/AH. Only trade paper to a villager with paper you genuinely can't sell.</div>
+
+    <h4>Build steps</h4>
+    <ol class="steps">
+      <li><b>Dig underground, near where you AFK.</b> Cane only grows in loaded chunks, and it needs no light — underground keeps it hidden from raiders.</li>
+      <li><b>Row layout:</b> a water channel with a dirt row directly beside it (water must touch the dirt horizontally). Cover the water with solid blocks level with the dirt so drops bounce onto the dirt instead of scattering.</li>
+      <li><b>Lossless collection:</b> under each dirt row, lay a rail with a <b>hopper minecart</b> running on it — it vacuums cane up through the dirt block. End the rail at an unpowered station feeding a hopper + chest. Add a <b>glass wall</b> in front of the row so strays bounce back onto the dirt.</li>
+      <li><b>Harvester per plant:</b> behind the cane (opposite the water), place a regular <b>piston</b> at the height of cane block #2, facing the cane. Put an <b>observer</b> directly on top of the piston, facing the cane so it watches block #3's spot. In Java, the observer's pulse triggers the piston below it via <b>quasi-connectivity</b> — no dust wiring needed per plant.</li>
+      <li><b>Stack it:</b> repeat the layer every <b>6 blocks</b> (dirt levels at +0/+6/+12/+18/+24). 64 plants × 5 layers = <b>320 plants</b> in a body just 5 wide × 38 long (≈7×40 dug room). Double-sided rows (two dirt rows sharing one water channel) halve the water/dirt space. Full blueprint below — and in <code>SUGARCANE-DESIGN.md</code> in the repo.</li>
+      <li><b>Plant once.</b> One cane per dirt block. That's the whole farm — bases regrow forever.</li>
+      <li><b>Two exits — pick daily by checking both order books:</b> <b>(A) Raw cane (simplest, default):</b> let cane pile up in the chest, then <code>/sell</code> — it fills cane buy orders tax-free at the full bid price. No crafting step at all. <b>(B) Paper (advanced):</b> feed cane into a <b>Crafter block</b> (Farm #5 tech): disable 6 slots, leave one row of 3 enabled → 3 cane craft into 3 paper for paper orders or the AH premium. Compare the cane book vs the paper book (top price <i>and</i> depth — 1st vs 10th order) and sell into whichever pays more for your volume.</li>
+    </ol>
+
+    <h4>Blueprint — the 320-plant stack</h4>
+    <pre>TOP VIEW (one layer, 2 rows × 32 plants = 64/layer)
+
+Z0–31   [support][dirt A][water+glass][dirt B][support]
+Z32–37  station per row: powered rail ··· 3+ normal rails ··· rail over unload hopper → chest
+        rails + hopper minecart run UNDER both dirt rows (Y=−1)
+
+SIDE VIEW (stack, pitch 6 — dirt levels +0/+6/+12/+18/+24)
+L5  dirt ············· observer Y+3
+L4  dirt ············· observer Y+3
+L3  dirt ············· observer Y+3
+L2  dirt ············· observer Y+3
+L1  dirt ············· observer Y+3
+    rails Y−1 · station chests + ladder shaft (south end) · storage room</pre>
+    <p><b>Coordinates per layer</b> (Y relative to dirt level): support/piston column X0 &amp; X4 (piston Y2 facing cane, observer Y3 on top) · dirt X1 &amp; X3 (Y0, rail+cart below at Y−1) · water X2 (Y0, source every 7 blocks) with cover block Y1 and glass wall Y2–3. Plants at Z0–31, stations Z32–37.</p>
+    <p><b>Materials (~320 plants):</b> 320 pistons · 320 observers · 320 dirt + 320 cane to plant · ~320 rails + ~60 powered rails · 10 hopper minecarts · ~23 hoppers · 5,272 cobblestone (schematic incl. shell) · 320 glass · 160 cover blocks · ≈74 iron blocks total · 60 gold · 320 quartz · ~750 redstone dust.</p>
+    <p><a class="pill" href="sugarcane-silent-stack.litematic" download>⬇ Download schematic: sugarcane-silent-stack.litematic</a> <span class="src">(Litematica, Minecraft 1.21.x, 7×31×41 — add 10 hopper minecarts manually after building)</span></p>
+    <div class="callout red"><b>Station rule:</b> keep powered rails <b>at least 3 normal rails away</b> from the unloading hopper — a cart near powered rails locks its items and won't deposit. End powered rail bounces the cart back; redstone block 2–3 blocks past the unload hopper, never beside it.</div>
+    <p><b>Build order:</b> dig the room → build <b>one layer only</b> → test 1 hour (expect ~210 cane) → stack layers 2–5 → storage room + ladder shaft at the south end. Full spec, checklist, and troubleshooting table: <code>SUGARCANE-DESIGN.md</code>.</p>
+
+    <h4>Income math</h4>
+    <p>320 plants ≈ 1,050 cane/hr ≈ 1,050 paper/hr (1:1). <b>Raw-cane exit:</b> cane's top order was reported at ~$442 (Nov 28) with tens of millions wanted across the book — if deep orders near that price take your full volume, that's up to ~$464K/hr, but always estimate at a price <i>below</i> the top order, because your own selling fills the top bids first and walks the price down. <b>Paper exit:</b> $130 buy order ≈ $137K/hr, with AH asking prices ($400–467) as a bonus for part of the output (paper volume is only ~18K/day). A 128-plant starter (~422/hr) is enough to test both books before stacking higher.</p>
+    <div class="callout"><b>Don't build the mega version:</b> flying-machine farms with 30K+ plants exist on Donut and claim $10M/hr — they break constantly on lag, get raided, and flood the paper market until the price dies for everyone, including you. Compact stacked + hidden wins.</div>
+    <div class="callout green"><b>Cheap variant:</b> a redstone clock firing whole rows of pistons saves the quartz for observers, but fires on empty stalks and harvests early — noisier, laggier, less output. One Nether quartz run for observers is worth it.</div>
+  </div>
+</section>
+
+<!-- ================= MORE ================= -->
+<section id="more">
+  <h2>More options worth knowing</h2>
+  <p class="lede">These didn’t make the top 7 for “cheap + advanced + fast,” but they’re all real Donut SMP money-makers. Pick based on what you already have.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>🌸 Wildflower Farm <span class="rank">— high-end meta</span></h3>
+      <p>Bonemeal a grass block in a <b>birch forest</b> and it spawns <b>4–6 wildflowers</b> across nearby grass. At ~$10/flower that’s $40–60 of value per bone meal. Needs a birch forest and cheap bone meal (buy via <code>/orders</code>). Automation uses a dispenser + redstone clock and shulker-box loaders. <b>Verify the margin first</b> — if bone meal costs more than the flowers return, skip it. (Bonemealing a <i>placed</i> flower is only 1:1, so the grass method is the profitable one.)</p>
+    </div>
+    <div class="card">
+      <h3>🦑 Ender Pearl Farm <span class="rank">— utility</span></h3>
+      <p>A compact <b>ender mite + ender pearl</b> setup in the End: endermen spawn on a platform, fall, and drop pearls into hoppers. Low-medium money, but pearls are always useful (and feed the bartering economy). Very cheap to build.</p>
+    </div>
+    <div class="card">
+      <h3>🦴 Bone Meal Farm <span class="rank">— A-tier</span></h3>
+      <p>Two <b>Crafter blocks</b> on an observer clock: one turns bones into bone meal, the other packs bone meal into bone blocks (~$500 each). Needs a bone supply — a skeleton farm or a purchased skeleton spawner (spawners are a closed supply, traded player-to-player). Pairs with kelp/wildflower farms that eat bone meal.</p>
+    </div>
+    <div class="card">
+      <h3>🗿 Cobblestone Farm <span class="rank">— A-tier</span></h3>
+      <p>A simple lava + water cobblestone generator with a piston/hopper collector. Not “advanced,” but cobble has steady buyers and it’s nearly free to build. Good first passive farm.</p>
+    </div>
+    <div class="card">
+      <h3>💀 Totem (Raid) Farm <span class="rank">— A-tier</span></h3>
+      <p>Trigger raids with Bad Omen and kill evokers for <b>totems of undying</b> (high value). More complex — needs raid mechanics and a safe kill setup — but totems are a premium item. Best once you’re established.</p>
+    </div>
+    <div class="card">
+      <h3>🌿 Nether Wart &amp; 🐑 Wool <span class="rank">— cheap AFK</span></h3>
+      <p><b>Nether wart</b> (~$100 each): soul sand + wart, harvest with a Fortune hoe. <b>White wool</b> (~$301 each): sheep + a dispenser with shears, sheep eat grass to regrow. Both are cheap, slow, and fully passive — good background income alongside a main farm.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= REDSTONE 101 ================= -->
+<section id="redstone">
+  <h2>Redstone 101 — the mechanics these farms exploit</h2>
+  <p class="lede">You asked how redstone works. Here are the exact mechanics powering the designs above — this is the “advanced” knowledge that separates a farm that works from one that doesn’t.</p>
+  <div class="card">
+    <h4>Random ticks &amp; portal spawning</h4>
+    <p>Plants and portals grow/spawn on <b>random ticks</b>, not timers. Kelp’s tip has a ~14% growth chance per random tick; a portal block has a 0.1% chance (Normal) to spawn a piglin. More blocks = more rolls = faster farms. This is why portal size and plant count scale output.</p>
+
+    <h4>Mob spawning rules</h4>
+    <p>Hostile mobs spawn at <b>light level 0–7</b>, within <b>24–128 blocks</b> of a player, and despawn beyond 128. Nothing spawns within 24 blocks of you. The <b>mob cap</b> is shared — spawn-proofing (slabs) everywhere except your farm forces the cap onto your platforms. Wither skeletons additionally require a <b>fortress bounding box</b>.</p>
+
+    <h4>Hoppers — the unsung heroes</h4>
+    <p>A hopper moves <b>1 item every 3 redstone ticks</b> (~6.7 items/sec, ~24,000/hr max). They pull from above and push into the container they face. Chain them to distribute items, or use a <b>hopper sorter</b> (a hopper locked by a comparator reading a partially-filled container) to split items by type — that’s how the bartering station separates Soul Speed books from bulk.</p>
+
+    <h4>Observers &amp; pistons</h4>
+    <p>An <b>observer</b> outputs a 1-tick pulse when the block it faces updates (grows, breaks, etc.). Pair it with a <b>piston</b> to auto-harvest: kelp grows into the observer’s view → pulse → piston snaps it off. This is the core of the kelp factory.</p>
+
+    <h4>Sugarcane &amp; quasi-connectivity (Farm #7)</h4>
+    <p>Sugarcane grows beside water to a max of 3 blocks on random ticks — no light needed, and no bone meal on Java. The classic trick: an <b>observer on top of a piston</b>. The observer watches where cane block #3 will appear; when it grows in, the pulse powers the block above the piston, and Java's <b>quasi-connectivity</b> makes the piston fire anyway. The piston breaks blocks #2 and #3, the base regrows. A <b>hopper minecart under the dirt</b> collects drops through the block itself, so nothing falls on the dirt and despawns.</p>
+
+    <h4>Dispensers &amp; redstone clocks</h4>
+    <p>A <b>dispenser</b> fires its contents when pulsed — bone meal onto plants, gold ingots to piglins, shears on sheep. A <b>redstone clock</b> (e.g. a repeater loop or a torch + dust) generates repeated pulses to automate it. The Crafter block crafts once per rising edge, so clocks are how you keep it cycling.</p>
+
+    <h4>The Crafter block (1.21)</h4>
+    <p>A 3×3 auto-crafter. Feed it ingredients via hoppers, pulse it, and it crafts and ejects the result. <b>Disable slots</b> to control where items land. A <b>comparator</b> reading it outputs a signal = number of filled/disabled slots (9 = ready), which you can use to auto-trigger crafting only when loaded. This one block powers Farms #4 and #5.</p>
+
+    <h4>Looting &amp; kill attribution</h4>
+    <p>Rare drops (skulls, gold ingots) often require a <b>player kill</b>. <b>Looting</b> adds +1% to the wither skeleton skull rate per level (2.5% → 5.5% at Looting III). Fall/lava kills get <i>no</i> rare drops — which is why the skull farm needs you (or a trident killer) to land the blow, while the gold farm doesn’t care.</p>
+
+    <h4>Bartering &amp; villager curing</h4>
+    <p>Piglin bartering: 6-second examine, then a weighted random drop (~595/hr/piglin). Villager curing: a zombie-villager cured with weakness + golden apple gives a <b>permanent trade discount</b> — the engine behind the XP bottle hall.</p>
+  </div>
+</section>
+
+<!-- ================= SELLING ================= -->
+<section id="selling">
+  <h2>How to actually get paid</h2>
+  <p class="lede">A farm is only worth what buyers will pay. Donut SMP removed the old fixed-price <code>/shop</code> — now your items fill live buy orders.</p>
+  <div class="card">
+    <ul class="tight">
+      <li><code>/sell</code> — drops items into matching buy orders. <b>Tax-free for you</b> (the 2% tax hits the buyer, not the seller). Fastest way to cash out farm output.</li>
+      <li><code>/orders</code> — browse buy orders. Check the <b>top price</b> and <b>how many items buyers still want near it</b> (order depth). If depth is thin, your own selling will crash the price.</li>
+      <li><code>/ah</code> — list items at your own price for rare/high-value singles (skulls, Soul Speed books). Sells into an order if one pays more than your ask.</li>
+      <li><b>Buy inputs via <code>/orders</code>, not the AH</b> — orders are cheaper. Gold, bone meal, chests, and minecarts all cost less there.</li>
+      <li><b>Test before you scale.</b> Buy $100–500K of input, run one batch, sell, check profit. Only then build bigger. A farm isn’t profitable until it pays back its build cost.</li>
+      <li><b>Hide your farms.</b> Spawner rooms and big farms are raid magnets. Build far out, keep coordinates private, split your storage.</li>
+    </ul>
+    <div class="callout red"><b>Rules:</b> Macros, auto-clickers, and Baritone-style automation are <b>banned</b> on Donut SMP. Everything here is vanilla redstone — no mods needed.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>Donut SMP Money Farms</b> — design guide. Prices reflect live buy-order data (Nov–Dec 2026) and move constantly; verify in-game before building. Mechanics are Java Edition (Donut SMP is a Java server).</p>
+    <p class="src">Sources: DonutOrders farm rankings &amp; live order data · DonutSMP Wiki (economy, shards, spawners) · Minecraft Wiki (Crafter, Bartering, Bone Meal, Wildflowers, Wither Skeleton) · community farm testing (ggwtb, u7buy, Elyxir). Build, test small, then scale.</p>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
